@@ -113,8 +113,9 @@ export class EsteticaService {
   set paquetesSeleccionadosCita(v: string[]) { this.citasService.paquetesSeleccionadosCita = v; }
   get productosSeleccionadosCita(): string[] { return this.citasService.productosSeleccionadosCita; }
   set productosSeleccionadosCita(v: string[]) { this.citasService.productosSeleccionadosCita = v; }
+  get totalItemsEnCita(): number { return this.citasService.totalItemsEnCita; }
 
-  agregarItemACita(item: ItemCatalogo): void { this.citasService.agregarItemACita(item); }
+  agregarItemACita(item: ItemCatalogo): boolean { return this.citasService.agregarItemACita(item); }
   existeCitaEnFechaHora(fechaIso: string, hora24: string) {
     return this.citasService.existeCitaEnFechaHora(fechaIso, hora24);
   }

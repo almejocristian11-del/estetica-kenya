@@ -7,7 +7,11 @@
       Servicios y paquetes
     </ion-title>
     <ion-buttons slot="end">
-      <ion-button routerLink="/carrito">
+      <ion-button routerLink="/nueva-cita" title="Ver cita">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <ion-badge color="light">{{ esteticaService.totalItemsEnCita }}</ion-badge>
+      </ion-button>
+      <ion-button routerLink="/carrito" title="Ver carrito">
         <ion-icon name="cart-outline"></ion-icon>
         <ion-badge color="light">{{ esteticaService.totalArticulosCarrito }}</ion-badge>
       </ion-button>
@@ -16,6 +20,21 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
+  @if (esteticaService.totalItemsEnCita > 0) {
+    <div class="barra-ver-cita">
+      <div class="barra-ver-cita-info">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <span>
+          Tienes <strong>{{ esteticaService.totalItemsEnCita }}</strong>
+          {{ esteticaService.totalItemsEnCita === 1 ? 'elemento' : 'elementos' }} en tu cita
+        </span>
+      </div>
+      <ion-button size="small" shape="round" routerLink="/nueva-cita">
+        Ver cita
+      </ion-button>
+    </div>
+  }
+
   <ion-searchbar
     placeholder="Buscar servicio, paquete o producto..."
     [(ngModel)]="terminoBusqueda"
@@ -28,9 +47,10 @@
           <ion-label position="stacked">Categoría</ion-label>
           <ion-select [(ngModel)]="categoriaFiltro">
             <ion-select-option value="todos">Todos</ion-select-option>
+            <ion-select-option value="servicios">Solo Servicios</ion-select-option>
             <ion-select-option value="dama">Dama</ion-select-option>
             <ion-select-option value="caballero">Caballero</ion-select-option>
-            <ion-select-option value="boda">Boda</ion-select-option>
+            <ion-select-option value="boda">Paquetes</ion-select-option>
             <ion-select-option value="producto">Productos</ion-select-option>
           </ion-select>
         </ion-item>

@@ -72,8 +72,28 @@ export class DetalleProductoPage {
   }
 
   agregarACita(): void {
-    this.esteticaService.agregarItemACita(this.itemActual);
-    this.router.navigate(['/nueva-cita']);
+    const fueNuevo = this.esteticaService.agregarItemACita(this.itemActual);
+    const tipoTexto =
+      this.itemActual.tipo === 'producto'
+        ? 'productos'
+        : this.itemActual.tipo === 'paquete'
+          ? 'paquetes'
+          : 'servicios';
+
+    const mensaje = fueNuevo
+      ? `Se agregó "${this.itemActual.nombre}" a tu cita (total seleccionados: ${this.esteticaService.totalItemsEnCita}). ¿Deseas seguir viendo ${tipoTexto} o ver tu cita ahora?`
+      : `"${this.itemActual.nombre}" ya estaba en tu cita. ¿Deseas seguir viendo ${tipoTexto} o ir a ver tu cita?`;
+
+    this.alertService.alertConfirm(
+      fueNuevo ? 'Agregado a tu cita' : 'Ya está en tu cita',
+      this.itemActual.nombre,
+      mensaje,
+      () => {
+        this.router.navigate(['/nueva-cita']);
+      },
+      'Seguir viendo',
+      'Ver cita'
+    );
   }
 
   agregarAlCarrito(): void {

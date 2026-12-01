@@ -20,15 +20,15 @@ import {
   IonItem,
   IonLabel,
   IonList,
-  IonSelect,
-  IonSelectOption,
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
+  addCircleOutline,
   calendarOutline,
   cardOutline,
+  closeCircleOutline,
   compassOutline,
   personOutline,
   timeOutline,
@@ -63,8 +63,6 @@ import { Alert } from '../../services/alert';
     IonList,
     IonItem,
     IonLabel,
-    IonSelect,
-    IonSelectOption,
     IonDatetime,
     IonCheckbox,
     IonButton,
@@ -76,10 +74,6 @@ export class NuevaCitaPage implements OnInit {
   private alertService: Alert = inject(Alert);
   public esteticaService = inject(EsteticaService);
   private router = inject(Router);
-
-  serviciosLista: ItemCatalogo[] = [];
-  paquetesLista: ItemCatalogo[] = [];
-  productosLista: ItemCatalogo[] = [];
 
   fechaMinimaHoy = '';
   fechaSeleccionada = '';
@@ -117,14 +111,12 @@ export class NuevaCitaPage implements OnInit {
       personOutline,
       timeOutline,
       cardOutline,
+      closeCircleOutline,
+      addCircleOutline,
     });
   }
 
   ngOnInit(): void {
-    this.serviciosLista = this.esteticaService.obtenerServicios();
-    this.paquetesLista = this.esteticaService.obtenerPaquetes();
-    this.productosLista = this.esteticaService.obtenerProductos();
-
     const hoy = new Date();
     const yyyy = hoy.getFullYear();
     const mm = String(hoy.getMonth() + 1).padStart(2, '0');
@@ -157,6 +149,32 @@ export class NuevaCitaPage implements OnInit {
         mesCorto: nombresMes[d.getMonth()],
       });
     }
+  }
+
+  get serviciosSeleccionadosItems(): ItemCatalogo[] {
+    return this.esteticaService.serviciosSeleccionadosCita
+      .map((id) => this.esteticaService.itemsCatalogo.find((i) => i.id === id))
+      .filter((i): i is ItemCatalogo => !!i);
+  }
+
+  get paquetesSeleccionadosItems(): ItemCatalogo[] {
+    return this.esteticaService.paquetesSeleccionadosCita
+      .map((id) => this.esteticaService.itemsCatalogo.find((i) => i.id === id))
+      .filter((i): i is ItemCatalogo => !!i);
+  }
+
+  get productosSeleccionadosItems(): ItemCatalogo[] {
+    return this.esteticaService.productosSeleccionadosCita
+      .map((id) => this.esteticaService.itemsCatalogo.find((i) => i.id === id))
+      .filter((i): i is ItemCatalogo => !!i);
+  }
+
+  irAAgregar(tipo: 'servicio' | 'paquete' | 'producto'): void {
+    const categoria =
+      tipo === 'producto' ? 'producto' : tipo === 'paquete' ? 'boda' : 'servicios';
+    this.router.navigate(['/servicios'], {
+      queryParams: { categoria },
+    });
   }
 
   seleccionarDiaRapido(fechaIso: string): void {
@@ -286,16 +304,14 @@ export class NuevaCitaPage implements OnInit {
       this.esteticaService.paquetesSeleccionadosCita.length +
       this.esteticaService.productosSeleccionadosCita.length;
 
-    // Validación 1: No hay nada seleccionado
     if (totalSeleccionados === 0) {
       this.alertService.alertMessage(
         'Cita sin servicios',
-        'Debes seleccionar al menos un servicio o paquete para poder agendar una cita.'
+        'Debes agregar al menos un servicio o paquete para poder agendar una cita.'
       );
       return;
     }
 
-    // Validación 2: Solo seleccionó productos sin ningún servicio ni paquete
     if (this.soloTieneProductosSeleccionados) {
       this.alertService.alertMessage(
         'Falta elegir un servicio o paquete',

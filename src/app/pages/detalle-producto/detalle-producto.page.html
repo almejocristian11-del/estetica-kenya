@@ -7,7 +7,11 @@
       Detalle
     </ion-title>
     <ion-buttons slot="end">
-      <ion-button routerLink="/carrito">
+      <ion-button routerLink="/nueva-cita" title="Ver cita">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <ion-badge color="light">{{ esteticaService.totalItemsEnCita }}</ion-badge>
+      </ion-button>
+      <ion-button routerLink="/carrito" title="Ver carrito">
         <ion-icon name="cart-outline"></ion-icon>
         <ion-badge color="light">{{ esteticaService.totalArticulosCarrito }}</ion-badge>
       </ion-button>

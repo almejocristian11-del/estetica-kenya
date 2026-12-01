@@ -72,7 +72,7 @@
 
           <ion-item>
             <ion-label position="stacked">Método de pago</ion-label>
-            <ion-select [(ngModel)]="metodoElegido">
+            <ion-select [(ngModel)]="metodoElegido" (ionChange)="alCambiarMetodo()">
               <ion-select-option value="tarjeta">
                 Tarjeta de crédito o débito
               </ion-select-option>
@@ -84,6 +84,24 @@
               </ion-select-option>
             </ion-select>
           </ion-item>
+
+          <!-- Nombre completo requerido para Tarjeta, OXXO y SPEI -->
+          <ion-item [class.campo-invalido]="!!errorTitular">
+            <ion-label position="stacked">
+              {{ metodoElegido === 'tarjeta' ? 'Nombre completo del titular *' : 'Nombre completo del cliente *' }}
+            </ion-label>
+            <ion-input
+              type="text"
+              maxlength="60"
+              placeholder="Ej. María Fernanda López"
+              [ngModel]="titular"
+              (ionInput)="formatearTitular($event)"
+              (ionBlur)="errorTitular = obtenerErrorTitular(titular)"
+            ></ion-input>
+          </ion-item>
+          @if (errorTitular) {
+            <p class="error-inline">{{ errorTitular }}</p>
+          }
 
           @if (metodoElegido === 'tarjeta') {
             <ion-list-header class="ion-margin-top">
@@ -102,17 +120,13 @@
               </ion-label>
             </ion-item>
 
-            <ion-item>
-              <ion-label position="stacked">Nombre del titular</ion-label>
-              <ion-input
-                type="text"
-                placeholder="Nombre como aparece en la tarjeta"
-                [(ngModel)]="titular"
-              ></ion-input>
-            </ion-item>
-
-            <ion-item>
-              <ion-label position="stacked">Número de tarjeta</ion-label>
+            <ion-item [class.campo-invalido]="!!errorTarjeta">
+              <ion-label position="stacked">
+                Número de tarjeta *
+                @if (redTarjetaDetectada) {
+                  <span class="red-badge">({{ redTarjetaDetectada }})</span>
+                }
+              </ion-label>
               <ion-input
                 type="tel"
                 inputmode="numeric"
@@ -120,11 +134,15 @@
                 placeholder="0000 0000 0000 0000"
                 [ngModel]="numeroTarjeta"
                 (ionInput)="formatearNumeroTarjeta($event)"
+                (ionBlur)="errorTarjeta = obtenerErrorTarjeta(numeroTarjeta)"
               ></ion-input>
             </ion-item>
+            @if (errorTarjeta) {
+              <p class="error-inline">{{ errorTarjeta }}</p>
+            }
 
-            <ion-item>
-              <ion-label position="stacked">Vencimiento (MM/AA)</ion-label>
+            <ion-item [class.campo-invalido]="!!errorExpiracion">
+              <ion-label position="stacked">Vencimiento (MM/AA) *</ion-label>
               <ion-input
                 type="tel"
                 inputmode="numeric"
@@ -132,11 +150,15 @@
                 placeholder="MM/AA"
                 [ngModel]="expiracion"
                 (ionInput)="formatearExpiracion($event)"
+                (ionBlur)="errorExpiracion = obtenerErrorExpiracion(expiracion)"
               ></ion-input>
             </ion-item>
+            @if (errorExpiracion) {
+              <p class="error-inline">{{ errorExpiracion }}</p>
+            }
 
-            <ion-item>
-              <ion-label position="stacked">CVV</ion-label>
+            <ion-item [class.campo-invalido]="!!errorCvv">
+              <ion-label position="stacked">CVV *</ion-label>
               <ion-input
                 type="password"
                 inputmode="numeric"
@@ -144,8 +166,12 @@
                 placeholder="123"
                 [ngModel]="cvv"
                 (ionInput)="formatearCvv($event)"
+                (ionBlur)="errorCvv = obtenerErrorCvv(cvv)"
               ></ion-input>
             </ion-item>
+            @if (errorCvv) {
+              <p class="error-inline">{{ errorCvv }}</p>
+            }
           } @else {
             <ion-item lines="none">
               <ion-label class="ion-text-wrap">

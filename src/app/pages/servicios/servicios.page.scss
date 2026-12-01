@@ -1,3 +1,33 @@
+.barra-ver-cita {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: #fdf2f6;
+  border: 1px solid #e4b8c6;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.barra-ver-cita-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #3a232b;
+
+  ion-icon {
+    font-size: 1.3rem;
+    color: var(--ion-color-primary);
+    flex-shrink: 0;
+  }
+}
+
 .prod-card {
   margin: 6px;
   border-radius: 14px;

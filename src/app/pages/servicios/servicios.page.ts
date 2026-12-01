@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   IonBadge,
   IonButton,
@@ -72,13 +72,14 @@ import { Alert } from '../../services/alert';
     IonIcon,
   ],
 })
-export class ServiciosPage {
+export class ServiciosPage implements OnInit {
   private alertService: Alert = inject(Alert);
   public esteticaService = inject(EsteticaService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   terminoBusqueda = '';
-  categoriaFiltro: 'todos' | 'dama' | 'caballero' | 'boda' | 'producto' = 'todos';
+  categoriaFiltro: 'todos' | 'servicios' | 'dama' | 'caballero' | 'boda' | 'producto' = 'todos';
   rangoPrecio: 'todos' | 'economico' | 'medio' | 'premium' = 'todos';
 
   readonly secciones: {
@@ -101,9 +102,28 @@ export class ServiciosPage {
     });
   }
 
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const cat = params.get('categoria');
+      if (
+        cat === 'todos' ||
+        cat === 'servicios' ||
+        cat === 'dama' ||
+        cat === 'caballero' ||
+        cat === 'boda' ||
+        cat === 'producto'
+      ) {
+        this.categoriaFiltro = cat;
+      }
+    });
+  }
+
   get seccionesVisibles() {
     if (this.categoriaFiltro === 'todos') {
       return this.secciones;
+    }
+    if (this.categoriaFiltro === 'servicios') {
+      return this.secciones.filter((s) => s.clave === 'dama' || s.clave === 'caballero');
     }
     return this.secciones.filter((s) => s.clave === this.categoriaFiltro);
   }
@@ -148,10 +168,30 @@ export class ServiciosPage {
     }
   }
 
-  // Para servicios, paquetes y también productos: se agregan a una cita
+  // Para servicios, paquetes y productos: agrega a la cita y pregunta si desea seguir viendo o ver su cita
   agregarACitaRapido(item: ItemCatalogo, event: Event): void {
     event.stopPropagation();
-    this.esteticaService.agregarItemACita(item);
-    this.router.navigate(['/nueva-cita']);
+    const fueNuevo = this.esteticaService.agregarItemACita(item);
+    const tipoTexto =
+      item.tipo === 'producto'
+        ? 'productos'
+        : item.tipo === 'paquete'
+          ? 'paquetes'
+          : 'servicios';
+
+    const mensaje = fueNuevo
+      ? `Se agregó "${item.nombre}" a tu cita (total seleccionados: ${this.esteticaService.totalItemsEnCita}). ¿Deseas seguir viendo ${tipoTexto} o ver tu cita ahora?`
+      : `"${item.nombre}" ya estaba en tu cita (total seleccionados: ${this.esteticaService.totalItemsEnCita}). ¿Deseas seguir viendo ${tipoTexto} o ir a ver tu cita?`;
+
+    this.alertService.alertConfirm(
+      fueNuevo ? 'Agregado a tu cita' : 'Ya está en tu cita',
+      item.nombre,
+      mensaje,
+      () => {
+        this.router.navigate(['/nueva-cita']);
+      },
+      'Seguir viendo',
+      'Ver cita'
+    );
   }
 }

@@ -4,65 +4,138 @@
       <ion-back-button defaultHref="/servicios"></ion-back-button>
     </ion-buttons>
     <ion-title class="ion-text-center ion-title-bold">
-      Nueva cita
+      Tu cita
     </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <!-- Selección de servicios, paquetes y productos -->
+  <!-- Solo muestra lo que agregaste, con botón X para eliminar y opción abajo para agregar otro -->
   <ion-card>
     <ion-card-header>
-      <ion-card-subtitle>Puedes elegir uno o varios para tu cita</ion-card-subtitle>
+      <ion-card-subtitle>Solo se muestran los elementos que agregaste</ion-card-subtitle>
       <ion-card-title>Servicios, paquetes y productos</ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <ion-list>
-        <ion-item>
-          <ion-label position="stacked">Seleccionar servicios</ion-label>
-          <ion-select
-            [multiple]="true"
-            placeholder="Elige uno o varios servicios"
-            [(ngModel)]="esteticaService.serviciosSeleccionadosCita"
-          >
-            @for (s of serviciosLista; track s.id) {
-              <ion-select-option [value]="s.id">
-                {{ s.nombre }} (${{ s.precio }})
-              </ion-select-option>
-            }
-          </ion-select>
-        </ion-item>
+      <!-- Sección Servicios -->
+      <div class="bloque-categoria">
+        <div class="bloque-titulo">Servicios agregados</div>
 
-        <ion-item>
-          <ion-label position="stacked">Seleccionar paquetes</ion-label>
-          <ion-select
-            [multiple]="true"
-            placeholder="Elige uno o varios paquetes"
-            [(ngModel)]="esteticaService.paquetesSeleccionadosCita"
-          >
-            @for (p of paquetesLista; track p.id) {
-              <ion-select-option [value]="p.id">
-                {{ p.nombre }} (${{ p.precio }})
-              </ion-select-option>
+        @if (serviciosSeleccionadosItems.length > 0) {
+          <div class="lista-agregados">
+            @for (s of serviciosSeleccionadosItems; track s.id) {
+              <div class="item-agregado">
+                <div class="item-agregado-info">
+                  <strong>{{ s.nombre }}</strong>
+                  <span>{{ s.duracion }} • ${{ s.precio }}.00 MXN</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn-quitar-x"
+                  aria-label="Eliminar servicio"
+                  (click)="quitarItemDeCita(s.id)"
+                >
+                  <ion-icon name="close-circle-outline"></ion-icon>
+                </button>
+              </div>
             }
-          </ion-select>
-        </ion-item>
+          </div>
+        } @else {
+          <p class="texto-vacio">No has agregado servicios a tu cita.</p>
+        }
 
-        <ion-item>
-          <ion-label position="stacked">Agregar productos a la cita</ion-label>
-          <ion-select
-            [multiple]="true"
-            placeholder="Opcional: agrega productos"
-            [(ngModel)]="esteticaService.productosSeleccionadosCita"
-          >
-            @for (pr of productosLista; track pr.id) {
-              <ion-select-option [value]="pr.id">
-                {{ pr.nombre }} (${{ pr.precio }})
-              </ion-select-option>
+        <ion-button
+          expand="block"
+          fill="outline"
+          size="small"
+          shape="round"
+          class="btn-agregar-otro"
+          (click)="irAAgregar('servicio')"
+        >
+          <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+          {{ serviciosSeleccionadosItems.length > 0 ? 'Agregar otro servicio' : 'Agregar servicio' }}
+        </ion-button>
+      </div>
+
+      <!-- Sección Paquetes -->
+      <div class="bloque-categoria">
+        <div class="bloque-titulo">Paquetes agregados</div>
+
+        @if (paquetesSeleccionadosItems.length > 0) {
+          <div class="lista-agregados">
+            @for (p of paquetesSeleccionadosItems; track p.id) {
+              <div class="item-agregado">
+                <div class="item-agregado-info">
+                  <strong>{{ p.nombre }}</strong>
+                  <span>{{ p.duracion }} • ${{ p.precio }}.00 MXN</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn-quitar-x"
+                  aria-label="Eliminar paquete"
+                  (click)="quitarItemDeCita(p.id)"
+                >
+                  <ion-icon name="close-circle-outline"></ion-icon>
+                </button>
+              </div>
             }
-          </ion-select>
-        </ion-item>
-      </ion-list>
+          </div>
+        } @else {
+          <p class="texto-vacio">No has agregado paquetes a tu cita.</p>
+        }
+
+        <ion-button
+          expand="block"
+          fill="outline"
+          size="small"
+          shape="round"
+          class="btn-agregar-otro"
+          (click)="irAAgregar('paquete')"
+        >
+          <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+          {{ paquetesSeleccionadosItems.length > 0 ? 'Agregar otro paquete' : 'Agregar paquete' }}
+        </ion-button>
+      </div>
+
+      <!-- Sección Productos -->
+      <div class="bloque-categoria sin-borde">
+        <div class="bloque-titulo">Productos agregados</div>
+
+        @if (productosSeleccionadosItems.length > 0) {
+          <div class="lista-agregados">
+            @for (pr of productosSeleccionadosItems; track pr.id) {
+              <div class="item-agregado">
+                <div class="item-agregado-info">
+                  <strong>{{ pr.nombre }}</strong>
+                  <span>{{ pr.duracion }} • ${{ pr.precio }}.00 MXN</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn-quitar-x"
+                  aria-label="Eliminar producto"
+                  (click)="quitarItemDeCita(pr.id)"
+                >
+                  <ion-icon name="close-circle-outline"></ion-icon>
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="texto-vacio">No has agregado productos a tu cita (opcional).</p>
+        }
+
+        <ion-button
+          expand="block"
+          fill="outline"
+          size="small"
+          shape="round"
+          class="btn-agregar-otro"
+          (click)="irAAgregar('producto')"
+        >
+          <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+          {{ productosSeleccionadosItems.length > 0 ? 'Agregar otro producto' : 'Agregar producto' }}
+        </ion-button>
+      </div>
     </ion-card-content>
   </ion-card>
 
@@ -73,7 +146,6 @@
       <ion-card-title>Fecha y hora de la cita</ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <!-- Resumen de fecha seleccionada + botón para abrir calendario completo -->
       <div class="selector-encabezado">
         <div class="selector-info">
           <ion-icon name="calendar-outline"></ion-icon>
@@ -92,7 +164,6 @@
         </ion-button>
       </div>
 
-      <!-- Tira rápida de días próximos -->
       <div class="tira-dias">
         @for (d of diasRapidos; track d.fechaIso) {
           <button
@@ -108,7 +179,6 @@
         }
       </div>
 
-      <!-- Mini calendario desplegable cuando el usuario quiere buscar otra fecha -->
       @if (mostrarCalendario) {
         <div class="contenedor-picker">
           <ion-datetime
@@ -121,7 +191,6 @@
         </div>
       }
 
-      <!-- Encabezado de hora seleccionada -->
       <div class="selector-encabezado ion-margin-top">
         <div class="selector-info">
           <ion-icon name="time-outline"></ion-icon>
@@ -140,7 +209,6 @@
         </ion-button>
       </div>
 
-      <!-- Cuadrícula limpia de horarios de 8:00 am a 6:00 pm -->
       <div class="grid-horarios">
         @for (h of horariosDisponibles; track h.hora24) {
           <button
@@ -156,7 +224,6 @@
         }
       </div>
 
-      <!-- Mini reloj desplegable opcional -->
       @if (mostrarRelojExacto) {
         <div class="contenedor-picker ion-margin-top">
           <ion-datetime
@@ -178,11 +245,11 @@
     <ion-card-content>
       @if (itemsSeleccionadosDetalle.length === 0) {
         <p class="aviso-cita">
-          Selecciona al menos un servicio o paquete arriba para continuar con tu cita.
+          Agrega al menos un servicio o paquete para poder continuar con tu cita.
         </p>
       } @else if (soloTieneProductosSeleccionados) {
         <p class="aviso-cita error">
-          Has seleccionado únicamente productos. Para agendar una cita debes incluir al menos un servicio o paquete.
+          Has agregado únicamente productos. Para agendar una cita debes incluir al menos un servicio o paquete.
         </p>
       }
 
@@ -198,9 +265,10 @@
               fill="clear"
               color="danger"
               size="small"
+              aria-label="Eliminar de la cita"
               (click)="quitarItemDeCita(it.id)"
             >
-              Quitar
+              <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
             </ion-button>
           </ion-item>
         }
